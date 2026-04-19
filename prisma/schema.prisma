@@ -1,0 +1,60 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum TicketStatus {
+  OPEN
+  SPAM
+  IN_PROGRESS
+  RESOLVED
+}
+
+enum TicketPriority {
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         UserRole  @default(USER)
+  token        String?
+  createdAt    DateTime  @default(now())
+}
+
+model Ticket {
+  id           Int            @id @default(autoincrement())
+  subject      String
+  description  String
+  attachments  String?
+  status       TicketStatus   @default(OPEN)
+  priority     TicketPriority @default(MEDIUM)
+  department   String?
+  deadline     DateTime?
+  aiSuggestion String?
+  isSpam       Boolean        @default(false)
+  userEmail    String
+  createdAt    DateTime       @default(now())
+  feedback     Feedback[]
+}
+
+model Feedback {
+  id       Int    @id @default(autoincrement())
+  ticketId Int
+  rating   Int
+  comment  String?
+  ticket   Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+}
